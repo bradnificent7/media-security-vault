@@ -13,3 +13,17 @@ Thumbs.db
 
 # Log files
 *.log
+
+# Security Secrets & API Keys (NEVER push these to GitHub!)
+.env
+*.env
+*.key
+*.pem
+secrets.properties
+
+# Local Vault Storage & Test Media (Prevent massive uploads & data leaks)
+vault_storage/
+quarantine/
+*.enc
+*.mp4
+*.mkv
