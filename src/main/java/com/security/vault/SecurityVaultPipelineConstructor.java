@@ -15,6 +15,7 @@ public class SecurityVaultPipelineConstructor {
 
     private final SecurityAgentDetector aiDetector;
     private final PhysicalFileVault fileVault;
+    private final SecurityVaultAuditDatabase auditDb;
     private final SecretKey masterKey;
     private final Path vaultDirectory;
 
@@ -25,6 +26,7 @@ public class SecurityVaultPipelineConstructor {
 
         this.aiDetector = new SecurityAgentDetector();
         this.fileVault = new PhysicalFileVault();
+        this.auditDb = new SecurityVaultAuditDatabase(vaultDirectory.resolve("vault_audit.db").toString());
 
         // Generate a session Master Key for AES-256-GCM encryption
         KeyGenerator keyGen = KeyGenerator.getInstance("AES");
@@ -54,6 +56,7 @@ public class SecurityVaultPipelineConstructor {
             if (report.verdict == SecurityVerdict.QUARANTINED) {
                 System.err.println("[PIPELINE BLOCKED] Asset rejected by AI Security Policy.");
                 System.err.println("Reason: " + report.findings);
+                auditDb.logAuditEvent(cleanBaseName, report.verdict.name(), null, report.findings.toString());
                 return; // Abort immediately! Never write hostile data to the vault.
             }
 
@@ -64,6 +67,8 @@ public class SecurityVaultPipelineConstructor {
             // STEP 5: Encrypt to .enc and generate SHA-256 integrity hash
             File finalEncryptedFile = vaultDirectory.resolve(cleanBaseName + ".enc").toFile();
             String sha256Hash = fileVault.lockFileToVault(tempStagedFile, finalEncryptedFile, masterKey);
+            auditDb.logAuditEvent(cleanBaseName, report.verdict.name(), sha256Hash, report.findings.toString());
+
 
             // Clean up the unencrypted temporary staging file immediately!
             Files.deleteIfExists(tempStagedFile.toPath());
@@ -78,7 +83,7 @@ public class SecurityVaultPipelineConstructor {
     }
 
     public static void main(String[] args) {
-        System.out.println("=== LAUNCHING END-TO-END MEDIA SECURITY PIPELINE ===\n");
+        System.out.println("\n=== LAUNCHING END-TO-END MEDIA SECURITY PIPELINE ===\n");
 
         try {
             SecurityVaultPipelineConstructor pipeline = new SecurityVaultPipelineConstructor(Path.of("vault_storage"));
@@ -102,6 +107,7 @@ public class SecurityVaultPipelineConstructor {
             );
 
             System.out.println("==================================================");
+            pipeline.auditDb.printAllAuditLogs();
             System.out.println("=== PIPELINE EXECUTION COMPLETE ===");
 
         } catch (Exception e) {
