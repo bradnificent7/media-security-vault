@@ -37,7 +37,7 @@ A high-performance Java backend security pipeline engineered to ingest, screen, 
 - [x] **Phase 2:** Real-time SHA-256 fingerprinting & AES-256-GCM encryption
 - [x] **Phase 3:** Physical disk I/O file vaulting (`.enc` serialization, path traversal & DoS defenses)
 - [x] **Phase 4:** Autonomous AI Security Agent for metadata profiling & DLP redaction
-- [ ] **Phase 5:** Relational SQL audit logging & cryptographic hash indexing
+- [x] **Phase 5:** Relational SQL audit logging & cryptographic hash indexing
 
 ## 💻 Tech Stack
 * **Language:** Java 21
