@@ -28,3 +28,6 @@ quarantine/
 *.mp4
 *.mkv
 *.db
+
+# VS Code workspace settings
+.vscode/

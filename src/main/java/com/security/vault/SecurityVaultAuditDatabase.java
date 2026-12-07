@@ -11,8 +11,8 @@ public class SecurityVaultAuditDatabase {
 
     private final String dbUrl;
 
-    public SecurityVaultAuditDatabase(String dbUrl) {
-        this.dbUrl = "jdbc:sqlite: + dbFilePath";
+    public SecurityVaultAuditDatabase(String dbFilePath) {
+        this.dbUrl = "jdbc:sqlite:" + dbFilePath;
         initializeSchema();
     }
 
