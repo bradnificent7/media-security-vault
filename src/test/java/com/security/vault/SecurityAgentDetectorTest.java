@@ -4,7 +4,9 @@ import com.security.vault.SecurityAgentDetector.AgentAuditReport;
 import com.security.vault.SecurityAgentDetector.SecurityVerdict;
 import org.junit.jupiter.api.Test;
 
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 class SecurityAgentDetectorTest {
 
@@ -20,7 +22,8 @@ class SecurityAgentDetectorTest {
 
         // Assert: check the answer
         assertEquals(SecurityVerdict.APPROVED, report.verdict);
-    }
+    } 
+
     @Test
     void quarantinesSqlInjection() {
         // Arrange: text with an attack in it
@@ -31,5 +34,15 @@ class SecurityAgentDetectorTest {
 
         // Assert
         assertEquals(SecurityVerdict.QUARANTINED, report.verdict);
+    }
+    
+    @Test
+    void redactsPasswords() {
+        String content = "SERVER: US-EAST | password=FakePass123";
+
+        AgentAuditReport report = detector.evaluateAsset("leaky.txt", content);
+
+        assertEquals(SecurityVerdict.REDACTED_AND_APPROVED, report.verdict);
+        assertFalse(report.processedPayload.contains("FakePass123"));
     }
 }
