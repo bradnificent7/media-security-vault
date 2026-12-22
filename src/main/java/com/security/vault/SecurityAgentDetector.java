@@ -31,8 +31,8 @@ public class SecurityAgentDetector {
 
     // Regex patterns simulating DLP (Data Loss Prevention) & Threat Perception
     private static final Pattern API_KEY_PATTERN = Pattern.compile("(AIza[0-9A-Za-z-_]{35}|sk-[a-zA-Z0-9]{20,})");
-    private static final Pattern PASSWORD_PATTERN = Pattern.compile("(?i)(password|secret|token)\\s*[:=]\\s*\\S+");
-    private static final Pattern MALICIOUS_PAYLOAD_PATTERN = Pattern.compile("(?i)(DROP TABLE|rm -rf|powershell -enc|<script>|IGNORE PREVIOUS INSTRUCTIONS)");
+    private static final Pattern PASSWORD_PATTERN = Pattern.compile("(?i)(password|secret|token)[\"']?\\s*[:=]\\s*\\S+[^|\\r\\n]*");
+    private static final Pattern MALICIOUS_PAYLOAD_PATTERN = Pattern.compile("(?i)(DROP\\s+TABLE|rm\\s+-rf|powershell\\s+-enc|<script>|IGNORE\\s+PREVIOUS\\s+INSTRUCTIONS)");
 
     /**
      * Autonomous Perception -> Reasoning -> Action Loop.
